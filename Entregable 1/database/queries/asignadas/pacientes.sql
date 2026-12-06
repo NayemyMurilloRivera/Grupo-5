@@ -126,3 +126,18 @@ INSERT INTO sis_god."ANTECEDENTE" (tipo, descripcion, fecha_registro, id_histori
     WHERE h.id_paciente = p.id_paciente AND plan.id_odontologo = $3::bigint
   ))) AND p.id_paciente=$4::bigint
         RETURNING id_antecedente::text, id_historia::text, tipo, descripcion, fecha_registro::text;
+
+-- Cuestionario: $1 alcance, $2 paciente propio, $3 empleado asignado, $4 historia, $5 documento completo.
+UPDATE sis_god."HISTORIA_CLINICA" target SET cuestionario_complementario=$5::jsonb
+FROM sis_god."PACIENTE" p
+WHERE target.id_paciente=p.id_paciente AND target.id_historia=$4::bigint
+  AND ($1::text='global' OR ($1='propio' AND p.id_paciente=$2::bigint)
+    OR ($1='asignado' AND EXISTS (SELECT 1 FROM sis_god."HISTORIA_CLINICA" h
+      JOIN sis_god."PLAN_TRATAMIENTO" plan USING(id_historia)
+      WHERE h.id_paciente=p.id_paciente AND plan.id_odontologo=$3::bigint)))
+RETURNING target.id_historia::text, target.id_paciente::text, target.cuestionario_complementario;
+
+-- Mapeo políglota: propiedad interna del JSONB; las relaciones clínicas siguen en sus tablas.
+SELECT id_historia::text, id_paciente::text, cuestionario_complementario
+FROM sis_god."HISTORIA_CLINICA"
+WHERE cuestionario_complementario @> '{"habitos":{"bruxismo":true}}'::jsonb;

@@ -36,6 +36,16 @@ async function readPatient(source: Pick<Pool, 'query'>, id: string, scope: Patie
 
 export function postgresPatientRepository(source: Pick<Pool, 'query' | 'connect'> = pool): PatientRepository {
   return {
+    async updateQuestionnaire(id, input, scope) {
+      // La asignación y la escritura se resuelven en una sola sentencia atómica.
+      const { rows } = await source.query(
+        `UPDATE sis_god."HISTORIA_CLINICA" target SET cuestionario_complementario=$5::jsonb
+         FROM sis_god."PACIENTE" p
+         WHERE target.id_paciente=p.id_paciente AND target.id_historia=$4::bigint AND ${authorized}
+         RETURNING target.id_historia::text, target.id_paciente::text, target.cuestionario_complementario`,
+        [...scopeValues(scope), id, JSON.stringify(input)])
+      return rows[0] ?? null
+    },
     async findHistory(id, scope) {
       const { rows } = await source.query<PatientHistory>(`
         SELECT h.id_historia::text, h.id_paciente::text, concat_ws(' ', p.nombres, p.apellidos) AS paciente,

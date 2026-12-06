@@ -69,7 +69,7 @@
     "module": "pacientes",
     "owner": "Erick",
     "handler": "createPatient",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -77,7 +77,7 @@
     "module": "pacientes",
     "owner": "Erick",
     "handler": "listPatients",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -85,7 +85,7 @@
     "module": "pacientes",
     "owner": "Erick",
     "handler": "getPatient",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "PATCH",
@@ -93,7 +93,7 @@
     "module": "pacientes",
     "owner": "Erick",
     "handler": "updatePatient",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -101,7 +101,7 @@
     "module": "pacientes",
     "owner": "Erick",
     "handler": "getHistory",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "POST",
@@ -109,7 +109,7 @@
     "module": "pacientes",
     "owner": "Erick",
     "handler": "createAntecedent",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "PATCH",
@@ -117,7 +117,7 @@
     "module": "pacientes",
     "owner": "Erick",
     "handler": "updateQuestionnaire",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "DELETE",
@@ -125,7 +125,7 @@
     "module": "pacientes",
     "owner": "Erick",
     "handler": "deleteContact",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "POST",

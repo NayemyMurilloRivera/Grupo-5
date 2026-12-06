@@ -1,3 +1,4 @@
+import type { Questionnaire } from '../../../domain/pacientes/questionnaire.js'
 import type { PatientFilters, PatientScope, PatientInput, AntecedentInput, PatientPatch, ContactChange, ContactInput } from '../../../domain/pacientes/entities.js'
 import { invalidPatientInput, patientAccessDenied } from '../../../domain/pacientes/errors.js'
 
@@ -161,4 +162,28 @@ export function createAntecedentInput(value: unknown): AntecedentInput {
     descripcion: requiredText(data.descripcion, 'descripcion', 10000),
     fecha_registro: calendarDate(data.fecha_registro, 'fecha_registro'),
   }
+}
+
+// Se reemplaza solo el documento complementario, sin duplicar paciente, contactos ni antecedentes.
+export function questionnaireInput(value: unknown): Questionnaire {
+  const data = objectFields(value, ['version', 'habitos', 'sintomas', 'observaciones'])
+  if (Buffer.byteLength(JSON.stringify(data), 'utf8') > 8192) throw invalidPatientInput('El cuestionario supera 8 KiB.')
+  if (data.version !== 1 && data.version !== 2) throw invalidPatientInput('Versión de cuestionario no admitida.')
+  const habits = objectFields(data.habitos, ['bruxismo', 'cepillados_por_dia'])
+  if (typeof habits.bruxismo !== 'boolean' || typeof habits.cepillados_por_dia !== 'number' ||
+      !Number.isInteger(habits.cepillados_por_dia) || habits.cepillados_por_dia < 0 || habits.cepillados_por_dia > 10) {
+    throw invalidPatientInput('Indique bruxismo y cepillados_por_dia entre 0 y 10.')
+  }
+  const result: Questionnaire = { version: data.version, habitos: {
+    bruxismo: habits.bruxismo, cepillados_por_dia: habits.cepillados_por_dia } }
+  if (data.version === 1 && Object.hasOwn(data, 'sintomas')) throw invalidPatientInput('La versión 1 no incluye síntomas.')
+  if (data.version === 2) {
+    const symptoms = objectFields(data.sintomas, ['sangrado_encias', 'sensibilidad'])
+    if (typeof symptoms.sangrado_encias !== 'boolean' || typeof symptoms.sensibilidad !== 'boolean') {
+      throw invalidPatientInput('Indique sangrado_encias y sensibilidad como booleanos.')
+    }
+    result.sintomas = { sangrado_encias: symptoms.sangrado_encias, sensibilidad: symptoms.sensibilidad }
+  }
+  if (Object.hasOwn(data, 'observaciones')) result.observaciones = requiredText(data.observaciones, 'observaciones', 2000)
+  return result
 }

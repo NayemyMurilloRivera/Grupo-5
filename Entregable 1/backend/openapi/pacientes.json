@@ -639,10 +639,10 @@
         "tags": [
           "pacientes"
         ],
-        "summary": "PATCH /historias/:id/cuestionario",
-        "description": "Responsable: Erick. Implementación pendiente. Exportar updateQuestionnaire desde pacientes.controller.ts.",
+        "summary": "Actualizar el cuestionario complementario de una historia",
+        "description": "Reemplaza únicamente el documento JSONB completo. Administrador o personal clínico con permiso y asignación. Conserva paciente, contactos y antecedentes en sus tablas. Los datos relacionales no se duplican en el documento.",
         "x-owner": "Erick",
-        "x-status": "pending",
+        "x-status": "implemented",
         "security": [
           {
             "bearerAuth": []
@@ -659,20 +659,51 @@
           }
         ],
         "responses": {
-          "501": {
-            "description": "ENDPOINT_PENDIENTE: controlador todavía vacío"
+          "200": {
+            "description": "Cuestionario guardado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id_historia",
+                    "id_paciente",
+                    "cuestionario_complementario"
+                  ],
+                  "properties": {
+                    "id_historia": {
+                      "type": "string"
+                    },
+                    "id_paciente": {
+                      "type": "string"
+                    },
+                    "cuestionario_complementario": {
+                      "$ref": "#/components/schemas/pacientesCuestionario"
+                    }
+                  }
+                }
+              }
+            }
           },
-          "503": {
-            "description": "Seguridad o conexión no disponible"
+          "400": {
+            "description": "Versión, claves, tipos, rango o tamaño inválidos"
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso o asignación"
+          },
+          "404": {
+            "description": "Historia inexistente"
           }
         },
         "requestBody": {
           "required": true,
-          "description": "Completar el esquema específico durante la implementación; ver docs/ENDPOINTS.md.",
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "$ref": "#/components/schemas/pacientesCuestionario"
               }
             }
           }
@@ -1443,6 +1474,100 @@
             "description": "Identificador bigint representado como texto para conservar su precisión."
           }
         }
+      },
+      "pacientesCuestionario": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "version",
+              "habitos"
+            ],
+            "properties": {
+              "version": {
+                "const": 1
+              },
+              "habitos": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bruxismo",
+                  "cepillados_por_dia"
+                ],
+                "properties": {
+                  "bruxismo": {
+                    "type": "boolean"
+                  },
+                  "cepillados_por_dia": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                }
+              },
+              "observaciones": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "version",
+              "habitos",
+              "sintomas"
+            ],
+            "properties": {
+              "version": {
+                "const": 2
+              },
+              "habitos": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bruxismo",
+                  "cepillados_por_dia"
+                ],
+                "properties": {
+                  "bruxismo": {
+                    "type": "boolean"
+                  },
+                  "cepillados_por_dia": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                }
+              },
+              "observaciones": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "sintomas": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sangrado_encias",
+                  "sensibilidad"
+                ],
+                "properties": {
+                  "sangrado_encias": {
+                    "type": "boolean"
+                  },
+                  "sensibilidad": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "description": "Documento complementario completo, máximo 8192 bytes. Versión 1: hábitos; versión 2: hábitos y síntomas."
       }
     }
   }

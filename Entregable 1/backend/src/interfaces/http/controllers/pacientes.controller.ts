@@ -1,3 +1,5 @@
+import { updateQuestionnaire as updateDocument } from '../../../application/use-cases/pacientes/updateQuestionnaire.js'
+import { questionnaireInput } from '../validators/pacientes.validator.js'
 import type { Request, RequestHandler, Response } from 'express'
 import type { PatientRepository } from '../../../application/ports/pacientes.repository.js'
 import { getHistory as history } from '../../../application/use-cases/pacientes/getHistory.js'
@@ -30,6 +32,8 @@ function handle(work: (req: Request, res: Response) => Promise<unknown>, status 
 
 export function pacientesController(repo: PatientRepository) {
   return {
+    updateQuestionnaire: handle((req, res) => updateDocument(repo, patientId(req.params.id),
+      questionnaireInput(req.body), patientScope(res.locals.authorization))),
     getHistory: handle((req, res) => history(repo, patientId(req.params.id), patientScope(res.locals.authorization))),
     createAntecedent: handle((req, res) => registerAntecedent(repo, patientId(req.params.id),
       createAntecedentInput(req.body), patientScope(res.locals.authorization)), 201),
@@ -47,4 +51,4 @@ export function pacientesController(repo: PatientRepository) {
   }
 }
 
-export const { createPatient, listPatients, getPatient, updatePatient, deleteContact, getHistory, createAntecedent } = pacientesController(patientRepository)
+export const { updateQuestionnaire, createPatient, listPatients, getPatient, updatePatient, deleteContact, getHistory, createAntecedent } = pacientesController(patientRepository)

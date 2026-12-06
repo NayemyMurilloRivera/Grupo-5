@@ -1,6 +1,9 @@
 import type { AntecedentInput, RegisteredAntecedent, PatientHistory, CreatedPatient, PatientInput, PatientPatch, PatientDetail, PatientFilters, PatientPage, PatientScope } from '../../domain/pacientes/entities.js'
 
+import type { Questionnaire, UpdatedQuestionnaire } from '../../domain/pacientes/questionnaire.js'
+
 export interface PatientRepository {
+  updateQuestionnaire(historyId: string, input: Questionnaire, scope: PatientScope): Promise<UpdatedQuestionnaire | null>
   findHistory(patientId: string, scope: PatientScope): Promise<PatientHistory | null>
   createAntecedent(patientId: string, input: AntecedentInput, scope: PatientScope): Promise<RegisteredAntecedent | null>
   createPatient(input: PatientInput): Promise<CreatedPatient>

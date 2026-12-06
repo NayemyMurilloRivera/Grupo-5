@@ -1,3 +1,4 @@
+import { questionnaireInput } from '../../../src/interfaces/http/validators/pacientes.validator.js'
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -642,4 +643,56 @@ test('gestión de pacientes con PostgreSQL y autorización reales', { skip: !dat
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'Otro', descripcion: 'Dato' }) })
     assert.equal(response.status, 401)
   })
+  await t.test('cuestionario JSONB: dos versiones, asignación, atomicidad y filtro interno', async () => {
+    const path = '/pacientes/' + owner + '/historia'
+    const before = await request(path, 200, tokens.admin)
+    const endpoint = '/historias/' + before.id_historia + '/cuestionario'
+    const v1 = { version: 1, habitos: { bruxismo: true, cepillados_por_dia: 2 } }
+    const v2 = { ...v1, version: 2, sintomas: { sangrado_encias: false, sensibilidad: true } }
+    const first = await changePatient(endpoint, 200, v1, tokens.admin)
+    assert.deepEqual(first.cuestionario_complementario, v1)
+    assert.equal(first.id_historia, before.id_historia)
+    assert.equal(first.id_paciente, owner)
+    const second = await changePatient(endpoint, 200, v2, tokens.odontologo)
+    assert.deepEqual(second.cuestionario_complementario, v2)
+    await changePatient(endpoint, 403, v1, tokens['sin-asignacion'])
+    await changePatient(endpoint, 403, v1, tokens.recepcion)
+    await changePatient(endpoint, 403, v1, tokens.paciente)
+    await changePatient(endpoint, 401, v1, '')
+    await changePatient('/historias/9223372036854775807/cuestionario', 404, v1, tokens.admin)
+    await changePatient(endpoint, 400, { ...v1, version: 9 }, tokens.admin)
+    const after = await request(path, 200, tokens.admin)
+    assert.deepEqual(after.antecedentes, before.antecedentes)
+    assert.deepEqual(after.cuestionario_complementario, v2)
+    await pool.query(`CREATE FUNCTION sis_god.prueba_cuestionario() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN RAISE EXCEPTION 'Actualización rechazada en la prueba'; END $$;
+      CREATE TRIGGER prueba_cuestionario BEFORE UPDATE OF cuestionario_complementario ON sis_god."HISTORIA_CLINICA"
+      FOR EACH ROW EXECUTE FUNCTION sis_god.prueba_cuestionario()`)
+    try {
+      await changePatient(endpoint, 500, v1, tokens.admin)
+      assert.deepEqual((await request(path, 200, tokens.admin)).cuestionario_complementario, v2)
+    } finally { await pool.query('DROP TRIGGER prueba_cuestionario ON sis_god."HISTORIA_CLINICA"; DROP FUNCTION sis_god.prueba_cuestionario()') }
+    const { rows } = await pool.query(`SELECT id_historia::text FROM sis_god."HISTORIA_CLINICA"
+      WHERE cuestionario_complementario @> '{"habitos":{"bruxismo":true}}'::jsonb`)
+    assert.ok(rows.some(r => r.id_historia === before.id_historia))
+    const { postgresPatientRepository } = await import('../../../src/infrastructure/database/sql/repositories/pacientes.repository.js')
+    assert.equal(await postgresPatientRepository().updateQuestionnaire(before.id_historia, questionnaireInput(v1),
+      { alcance: 'asignado', idEmpleado: employees[2].id_empleado }), null)
+    assert.deepEqual((await request(path, 200, tokens.admin)).cuestionario_complementario, v2)
+  })
+
+})
+
+test('cuestionarios versionados: tipos, claves, rango y tamaño', () => {
+  const v1 = { version: 1, habitos: { bruxismo: true, cepillados_por_dia: 2 } }
+  const v2 = { ...v1, version: 2, sintomas: { sangrado_encias: false, sensibilidad: true } }
+  assert.deepEqual(questionnaireInput(v1), v1)
+  assert.deepEqual(questionnaireInput(v2), v2)
+  for (const invalid of [null, [], {}, { ...v1, version: 3 }, { ...v1, id_paciente: '2' },
+    { ...v1, habitos: { bruxismo: 'true', cepillados_por_dia: 2 } },
+    { ...v1, habitos: { bruxismo: true, cepillados_por_dia: 1.5 } },
+    { ...v1, habitos: { bruxismo: true, cepillados_por_dia: 11 } },
+    { ...v1, habitos: { ...v1.habitos, desconocido: true } },
+    { ...v1, sintomas: v2.sintomas }, { ...v2, sintomas: {} },
+    { ...v1, observaciones: 'x'.repeat(9000) }]) assert.throws(() => questionnaireInput(invalid), isError(400))
 })
