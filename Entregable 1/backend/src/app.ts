@@ -1,3 +1,4 @@
+import { databaseOverview } from './interfaces/http/controllers/databaseOverview.controller.js'
 import { paymentOptions } from './interfaces/http/controllers/paymentOptions.controller.js'
 import express, { type RequestHandler } from 'express'
 import cors from 'cors'
@@ -20,6 +21,7 @@ export function createApp(databaseHealth: () => Promise<void> = checkDatabase, c
  app.use(express.json({ limit: '1mb' }))
  app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'sis-god-entregable-1', scope: { tables: 20, endpoints: 40 } }))
  app.get('/api/v1/health/db', async (_req, res) => { try { await databaseHealth(); res.json({ status: 'ok', database: 'PostgreSQL' }) } catch { res.status(503).json({ error: { codigo: 'BASE_NO_DISPONIBLE', mensaje: 'Configure DATABASE_URL e instale la base de 20 tablas.', detalles: [] } }) } })
+ app.get('/api/v1/admin/base-datos', authentication.authenticate, databaseOverview)
  app.get('/api/v1/pagos/opciones', authentication.authenticate, paymentOptions)
  const router = express.Router()
  for (const endpoint of endpoints) {

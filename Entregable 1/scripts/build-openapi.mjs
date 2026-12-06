@@ -4,7 +4,7 @@ const read = async name => JSON.parse(await readFile(new URL('../backend/openapi
 const document = await read('base')
 document.paths = {}
 document.components ??= {}
-for (const module of ['seguridad', 'pacientes', 'personal', 'planes', 'pagos']) {
+for (const module of ['seguridad', 'pacientes', 'personal', 'planes', 'pagos', 'administracion']) {
  const fragment = await read(module)
  for (const [path, operations] of Object.entries(fragment.paths ?? {})) {
   document.paths[path] ??= {}
@@ -27,4 +27,4 @@ for (const endpoint of endpoints) {
  assert.equal(document.paths[path]?.[endpoint.metodo.toLowerCase()]?.operationId, endpoint.handler, path)
 }
 await writeFile(new URL('../backend/openapi.json', import.meta.url), JSON.stringify(document, null, 2) + '\n')
-console.log('OpenAPI integrado desde los cinco archivos de módulo.')
+console.log('OpenAPI integrado desde los módulos y las consultas auxiliares.')

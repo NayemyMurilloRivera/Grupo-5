@@ -77,7 +77,7 @@ Los archivos de prueba vacíos no aportan cobertura. HTTP 501 indica un controla
 
 La base compartida sis-god-db ya contiene el esquema y los datos iniciales. No repetir db:install ni db:seed sobre ese proyecto. Los cambios SQL se aplican una sola vez y no se ejecutan al iniciar el servidor o actualizar Git.
 
-Para recrear el esquema en una base nueva, configurar su conexión y ejecutar npm run db:install y npm run db:seed. La aplicación utiliza database/base/SIS_GOD_BASE_20.sql y database/base/DATOS_BASE.sql dentro de esta subcarpeta.
+Para recrear el esquema completo en una base PostgreSQL vacía, ejecutar `psql "CONEXION_LOCAL" -v ON_ERROR_STOP=1 -f database/instalar.sql`. Este instalador incluye las veinte tablas, los ajustes de los módulos y las semillas. `db:install` y `db:seed` cargan únicamente la estructura y los datos comunes.
 
 Las pruebas destructivas y benchmarks utilizan otra base. Para comprobar el esquema en una base PostgreSQL local vacía llamada sis_god_prueba, abrir otra CMD en esta carpeta:
 
@@ -99,3 +99,15 @@ Sin cambiar el README de la raíz, se puede iniciar la aplicación desde Grupo-5
 ```cmd
 npm --prefix "Entregable 1" run dev
 ```
+
+## Preparación de la exposición
+
+Ejecutar `npm run demo:prepare` una vez con acceso a la base compartida. Agrega cuentas y datos ficticios relacionados sin reinstalar el esquema ni eliminar registros. Genera una clave de sesiones local solo si falta y conserva las cuentas existentes. Reiniciar el backend después de preparar el entorno.
+
+Los accesos y el recorrido se guardan en documentación privada local, excluida de Git. Iniciar con `npm run dev`. El administrador dispone de la sección Base de datos para consultar las veinte tablas de PostgreSQL en modo de solo lectura. Las credenciales de acceso nunca forman parte del código publicado.
+
+## Cuestionario complementario
+
+En Historias clínicas, el personal autorizado puede actualizar el cuestionario indicando el ID de historia. La versión 1 registra hábitos; la versión 2 añade sangrado de encías y sensibilidad. El envío reemplaza el documento complementario completo y conserva las relaciones clínicas.
+
+`PATCH /api/v1/historias/:id/cuestionario` almacena ese documento en `HISTORIA_CLINICA.cuestionario_complementario`. El diseño aplica el Mapeo Políglota: los datos estables siguen relacionados por claves foráneas y las respuestas variables se guardan en JSONB. `database/queries/asignadas/pacientes.sql` incluye una consulta de bruxismo mediante una propiedad interna del documento.

@@ -26,7 +26,8 @@
     "check:ownership": "node scripts/check-ownership.mjs",
     "db:status": "node --import tsx scripts/database.mjs status",
     "setup": "node scripts/prepare-dev.mjs --setup-only",
-    "predev": "node scripts/prepare-dev.mjs"
+    "predev": "node scripts/prepare-dev.mjs",
+    "demo:prepare": "node --import tsx scripts/prepare-exposition.mjs"
   },
   "devDependencies": {
     "concurrently": "9.2.5",

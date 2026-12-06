@@ -1,0 +1,109 @@
+{
+  "paths": {
+    "/admin/base-datos": {
+      "get": {
+        "operationId": "databaseOverview",
+        "tags": [
+          "administracion"
+        ],
+        "summary": "Consultar tablas y una muestra de registros",
+        "description": "Administrador interno. Muestra conteos de las 20 tablas y hasta 10 registros de la tabla seleccionada, sin credenciales de acceso. Solo lectura.",
+        "x-status": "implemented",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tabla",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "PACIENTE",
+              "enum": [
+                "PACIENTE",
+                "HISTORIA_CLINICA",
+                "CONTACTO",
+                "ANTECEDENTE",
+                "EMPLEADO",
+                "ODONTOLOGO",
+                "PERSONAL_APOYO",
+                "TRATAMIENTO",
+                "ROL",
+                "PERMISO",
+                "ROL_PERMISO",
+                "USUARIO",
+                "PLAN_TRATAMIENTO",
+                "DETALLE_PLAN",
+                "PRESUPUESTO",
+                "OBLIGACION",
+                "PAGO",
+                "METODO_PAGO",
+                "BOLETA",
+                "FACTURA"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta completada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Tabla no admitida"
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          }
+        }
+      }
+    },
+    "/pagos/opciones": {
+      "get": {
+        "operationId": "paymentOptions",
+        "tags": [
+          "pagos"
+        ],
+        "summary": "Listar obligaciones pendientes y métodos de pago",
+        "description": "Cuenta de personal con permiso global para registrar pagos. No habilitado para pacientes.",
+        "x-status": "implemented",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta completada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión inválida"
+          },
+          "403": {
+            "description": "Sin permiso"
+          }
+        }
+      }
+    }
+  }
+}

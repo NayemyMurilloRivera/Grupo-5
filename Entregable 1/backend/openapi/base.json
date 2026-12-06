@@ -3,7 +3,7 @@
   "info": {
     "title": "SIS-GOD Entregable 1 · Contrato de rutas",
     "version": "0.1.0",
-    "description": "Infraestructura lista; 40 operaciones de negocio pendientes de implementación. Este archivo no acredita funcionalidad completada."
+    "description": "API de SIS-GOD sobre PostgreSQL: 20 tablas, 40 operaciones de negocio y dos consultas auxiliares. El estado de implementación se indica en cada operación."
   },
   "servers": [
     {

@@ -681,6 +681,26 @@ test('gestión de pacientes con PostgreSQL y autorización reales', { skip: !dat
     assert.deepEqual((await request(path, 200, tokens.admin)).cuestionario_complementario, v2)
   })
 
+  await t.test('consultas auxiliares: visor administrativo y opciones de pago sin acceso de pacientes', async () => {
+    const overview = await request('/admin/base-datos?tabla=USUARIO', 200, tokens.admin)
+    assert.equal(overview.tablas.length, 20)
+    assert.ok(!JSON.stringify(overview).includes('credencial_acceso'))
+    assert.ok(!JSON.stringify(overview).includes('scrypt-v1'))
+    await request('/admin/base-datos', 401)
+    await request('/admin/base-datos', 403, tokens.recepcion)
+    await request('/admin/base-datos', 403, tokens.paciente)
+    await request('/admin/base-datos?tabla=INVALIDA', 400, tokens.admin)
+    const options = await request('/pagos/opciones', 200, tokens.admin)
+    assert.ok(Array.isArray(options.id_metodopago))
+    await request('/pagos/opciones', 200, tokens.recepcion)
+    await request('/pagos/opciones', 401)
+    const added = await pool.query(`INSERT INTO sis_god."ROL_PERMISO"(id_rol,id_permiso)
+      SELECT $1,id_permiso FROM sis_god."PERMISO" WHERE recurso='pagos' AND accion='crear' AND alcance='global'
+      ON CONFLICT(id_rol,id_permiso) DO NOTHING RETURNING id_rolpermiso`, [roleId('Paciente')])
+    try { await request('/pagos/opciones', 403, tokens.paciente) }
+    finally { for (const row of added.rows) await pool.query('DELETE FROM sis_god."ROL_PERMISO" WHERE id_rolpermiso=$1', [row.id_rolpermiso]) }
+  })
+
 })
 
 test('cuestionarios versionados: tipos, claves, rango y tamaño', () => {

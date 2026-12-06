@@ -5,7 +5,7 @@ export const endpoints = [
     "module": "seguridad",
     "owner": "Nayemy",
     "handler": "login",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -13,7 +13,7 @@ export const endpoints = [
     "module": "seguridad",
     "owner": "Nayemy",
     "handler": "getMe",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -21,7 +21,7 @@ export const endpoints = [
     "module": "seguridad",
     "owner": "Nayemy",
     "handler": "listRoles",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -29,7 +29,7 @@ export const endpoints = [
     "module": "seguridad",
     "owner": "Nayemy",
     "handler": "listPermissions",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "POST",
@@ -37,7 +37,7 @@ export const endpoints = [
     "module": "seguridad",
     "owner": "Nayemy",
     "handler": "createUser",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -45,7 +45,7 @@ export const endpoints = [
     "module": "seguridad",
     "owner": "Nayemy",
     "handler": "listUsers",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "PATCH",
@@ -53,7 +53,7 @@ export const endpoints = [
     "module": "seguridad",
     "owner": "Nayemy",
     "handler": "updateUser",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "PUT",
@@ -61,7 +61,7 @@ export const endpoints = [
     "module": "seguridad",
     "owner": "Nayemy",
     "handler": "replaceRolePermissions",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "POST",
@@ -133,7 +133,7 @@ export const endpoints = [
     "module": "personal",
     "owner": "Josenrique",
     "handler": "createEmployee",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -141,7 +141,7 @@ export const endpoints = [
     "module": "personal",
     "owner": "Josenrique",
     "handler": "listEmployees",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -149,7 +149,7 @@ export const endpoints = [
     "module": "personal",
     "owner": "Josenrique",
     "handler": "getEmployee",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "PATCH",
@@ -157,7 +157,7 @@ export const endpoints = [
     "module": "personal",
     "owner": "Josenrique",
     "handler": "updateEmployee",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -165,7 +165,7 @@ export const endpoints = [
     "module": "personal",
     "owner": "Josenrique",
     "handler": "listDentists",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -173,7 +173,7 @@ export const endpoints = [
     "module": "personal",
     "owner": "Josenrique",
     "handler": "listTreatments",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "POST",
@@ -181,7 +181,7 @@ export const endpoints = [
     "module": "personal",
     "owner": "Josenrique",
     "handler": "createTreatment",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "PATCH",
@@ -189,7 +189,7 @@ export const endpoints = [
     "module": "personal",
     "owner": "Josenrique",
     "handler": "updateTreatment",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "POST",
@@ -261,7 +261,7 @@ export const endpoints = [
     "module": "pagos",
     "owner": "Rodrigo",
     "handler": "listPaymentMethods",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "POST",
@@ -269,7 +269,7 @@ export const endpoints = [
     "module": "pagos",
     "owner": "Rodrigo",
     "handler": "createPaymentMethod",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "POST",
@@ -277,7 +277,7 @@ export const endpoints = [
     "module": "pagos",
     "owner": "Rodrigo",
     "handler": "createPayment",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -285,7 +285,7 @@ export const endpoints = [
     "module": "pagos",
     "owner": "Rodrigo",
     "handler": "getPayment",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -293,7 +293,7 @@ export const endpoints = [
     "module": "pagos",
     "owner": "Rodrigo",
     "handler": "getAccount",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -301,7 +301,7 @@ export const endpoints = [
     "module": "pagos",
     "owner": "Rodrigo",
     "handler": "getReceipt",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -309,7 +309,7 @@ export const endpoints = [
     "module": "pagos",
     "owner": "Rodrigo",
     "handler": "getReceivablesReport",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -317,7 +317,6 @@ export const endpoints = [
     "module": "pagos",
     "owner": "Rodrigo",
     "handler": "getMyAccount",
-    "status": "pending"
+    "status": "implemented"
   }
 ] as const
-
