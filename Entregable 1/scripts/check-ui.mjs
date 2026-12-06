@@ -55,7 +55,7 @@ try{
  await page.getByRole('button',{name:'Mostrar contraseña',exact:true}).click()
  assert.equal(await page.getByLabel('Contraseña',{exact:true}).getAttribute('type'),'text')
  await page.getByRole('button',{name:'Ingresar al sistema',exact:true}).click()
- await page.getByRole('alert').filter({hasText:'No fue posible iniciar sesión'}).waitFor()
+ await page.getByRole('alert').filter({hasText:'No se pudo verificar el usuario y la contraseña.'}).waitFor()
  assert.equal(errors.length,0,errors.join('\n'))
  console.log('OK UI: 11 vistas vacías del alcance, sin datos ficticios ni módulos aplazados; formularios, perfil, actor paciente, móvil y login.')
 }finally{await browser.close()}
