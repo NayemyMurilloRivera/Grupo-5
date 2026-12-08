@@ -1,0 +1,51 @@
+BEGIN
+DO
+PREPARE
+DROP INDEX
+psql:database/benchmarks/asignados/pacientes.sql:29: NOTICE:  index "idx_antecedente_historia_fecha" does not exist, skipping
+ANALYZE
+ANTES: antecedentes de la historia
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=2326.21..2326.22 rows=1 width=32) (actual time=15.641..15.641 rows=1 loops=1)
+   Buffers: shared read=1076
+   ->  Sort  (cost=2326.12..2326.13 rows=5 width=47) (actual time=14.973..14.975 rows=5 loops=1)
+         Sort Key: fecha_registro DESC, id_antecedente DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared read=1076
+         ->  Seq Scan on "ANTECEDENTE" a  (cost=0.00..2326.06 rows=5 width=47) (actual time=1.368..14.942 rows=5 loops=1)
+               Filter: (id_historia = '10005'::bigint)
+               Rows Removed by Filter: 100000
+               Buffers: shared read=1076
+ Planning:
+   Buffers: shared hit=43 read=13
+ Planning Time: 0.775 ms
+ Execution Time: 15.674 ms
+(14 rows)
+
+CREATE INDEX
+ANALYZE
+DESPUES: misma consulta, historia y datos
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=23.64..23.65 rows=1 width=32) (actual time=0.151..0.151 rows=1 loops=1)
+   Buffers: shared read=8
+   ->  Sort  (cost=23.55..23.57 rows=5 width=47) (actual time=0.120..0.121 rows=5 loops=1)
+         Sort Key: fecha_registro DESC, id_antecedente DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared read=8
+         ->  Bitmap Heap Scan on "ANTECEDENTE" a  (cost=4.46..23.50 rows=5 width=47) (actual time=0.061..0.111 rows=5 loops=1)
+               Recheck Cond: (id_historia = '10005'::bigint)
+               Heap Blocks: exact=5
+               Buffers: shared read=8
+               ->  Bitmap Index Scan on idx_antecedente_historia_fecha  (cost=0.00..4.46 rows=5 width=0) (actual time=0.041..0.041 rows=5 loops=1)
+                     Index Cond: (id_historia = '10005'::bigint)
+                     Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=23 read=1
+ Planning Time: 0.280 ms
+ Execution Time: 0.177 ms
+(17 rows)
+
+DEALLOCATE
+COMMIT
