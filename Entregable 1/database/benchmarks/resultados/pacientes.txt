@@ -5,7 +5,7 @@ DROP INDEX
 psql:database/benchmarks/asignados/pacientes.sql:29: NOTICE:  index "idx_antecedente_historia_fecha" does not exist, skipping
 ANALYZE
 ANTES: antecedentes de la historia
-                                                        QUERY PLAN                                                        
+                                                        QUERY PLAN
 --------------------------------------------------------------------------------------------------------------------------
  Aggregate  (cost=2326.21..2326.22 rows=1 width=32) (actual time=15.641..15.641 rows=1 loops=1)
    Buffers: shared read=1076
@@ -26,7 +26,7 @@ ANTES: antecedentes de la historia
 CREATE INDEX
 ANALYZE
 DESPUES: misma consulta, historia y datos
-                                                                    QUERY PLAN                                                                     
+                                                                    QUERY PLAN
 ---------------------------------------------------------------------------------------------------------------------------------------------------
  Aggregate  (cost=23.64..23.65 rows=1 width=32) (actual time=0.151..0.151 rows=1 loops=1)
    Buffers: shared read=8
