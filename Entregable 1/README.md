@@ -111,3 +111,18 @@ Los accesos y el recorrido se guardan en documentación privada local, excluida 
 En Historias clínicas, el personal autorizado puede actualizar el cuestionario indicando el ID de historia. La versión 1 registra hábitos; la versión 2 añade sangrado de encías y sensibilidad. El envío reemplaza el documento complementario completo y conserva las relaciones clínicas.
 
 `PATCH /api/v1/historias/:id/cuestionario` almacena ese documento en `HISTORIA_CLINICA.cuestionario_complementario`. El diseño aplica el Mapeo Políglota: los datos estables siguen relacionados por claves foráneas y las respuestas variables se guardan en JSONB. `database/queries/asignadas/pacientes.sql` incluye una consulta de bruxismo mediante una propiedad interna del documento.
+
+## Verificación SQL y optimización de pacientes
+
+En una base local vacía cuyo nombre contenga prueba o bench, ejecutar desde esta carpeta:
+
+```cmd
+psql "CONEXION_LOCAL" -v ON_ERROR_STOP=1 -f database/instalar.sql
+psql "CONEXION_LOCAL" -v ON_ERROR_STOP=1 -f database/tests/asignadas/pacientes.sql
+psql "CONEXION_LOCAL" -v ON_ERROR_STOP=1 -f database/benchmarks/asignados/generar_datos.sql
+psql "CONEXION_LOCAL" -v ON_ERROR_STOP=1 -f database/benchmarks/asignados/pacientes.sql
+```
+
+El benchmark compara la agregación de antecedentes de una misma historia antes y después de crear `idx_antecedente_historia_fecha`, sobre los mismos datos. La definición del índice está en `database/ddl/asignados/02_pacientes.sql`. El script de pruebas termina con ROLLBACK; los valores consumidos por las secuencias no se revierten. Las dos versiones de cuestionario de ensayo se cargan con la semilla de pacientes, conservando documentos existentes. No ejecutar las semillas ni los benchmarks en la base compartida.
+
+La ejecución de referencia del benchmark está en database/benchmarks/resultados/pacientes.txt: con 100005 antecedentes, pasó de Seq Scan (1076 bloques, 15.674 ms) a Bitmap Index/Heap Scan (8 bloques, 0.177 ms). Los tiempos corresponden al entorno local de medición; no representan tiempos de Supabase.

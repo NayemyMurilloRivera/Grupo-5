@@ -197,7 +197,7 @@
     "module": "planes",
     "owner": "Esaul",
     "handler": "createPlan",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -205,7 +205,7 @@
     "module": "planes",
     "owner": "Esaul",
     "handler": "listPlans",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -213,7 +213,7 @@
     "module": "planes",
     "owner": "Esaul",
     "handler": "getPlan",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "PATCH",
@@ -221,7 +221,7 @@
     "module": "planes",
     "owner": "Esaul",
     "handler": "updatePlan",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "POST",
@@ -229,7 +229,7 @@
     "module": "planes",
     "owner": "Esaul",
     "handler": "createBudget",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "POST",
@@ -237,7 +237,7 @@
     "module": "planes",
     "owner": "Esaul",
     "handler": "acceptBudget",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",
@@ -245,7 +245,7 @@
     "module": "planes",
     "owner": "Esaul",
     "handler": "getObligation",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "PATCH",
@@ -253,7 +253,7 @@
     "module": "planes",
     "owner": "Esaul",
     "handler": "updateReviewer",
-    "status": "pending"
+    "status": "implemented"
   },
   {
     "metodo": "GET",

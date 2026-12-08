@@ -131,7 +131,7 @@ test('gestión de pacientes con PostgreSQL y autorización reales', { skip: !dat
   t.after(() => pool.end())
   assert.equal((await pool.query("SELECT 1 FROM pg_namespace WHERE nspname='sis_god'")).rowCount, 0,
     'La base de ejecución debe estar vacía.')
-  for (const file of ['base/SIS_GOD_BASE_20.sql', 'base/DATOS_BASE.sql', 'ddl/asignados/01_seguridad.sql', 'seeds/asignadas/01_seguridad.sql']) {
+  for (const file of ['base/SIS_GOD_BASE_20.sql', 'base/DATOS_BASE.sql', 'ddl/asignados/01_seguridad.sql', 'ddl/asignados/02_pacientes.sql', 'seeds/asignadas/01_seguridad.sql']) {
     await pool.query(await readFile(new URL('../../../../database/' + file, import.meta.url), 'utf8'))
   }
   const { rows: patients } = await pool.query('SELECT id_paciente FROM sis_god."PACIENTE" ORDER BY id_paciente')
@@ -699,6 +699,23 @@ test('gestión de pacientes con PostgreSQL y autorización reales', { skip: !dat
       ON CONFLICT(id_rol,id_permiso) DO NOTHING RETURNING id_rolpermiso`, [roleId('Paciente')])
     try { await request('/pagos/opciones', 403, tokens.paciente) }
     finally { for (const row of added.rows) await pool.query('DELETE FROM sis_god."ROL_PERMISO" WHERE id_rolpermiso=$1', [row.id_rolpermiso]) }
+  })
+
+  await t.test('el índice clínico existe y las pruebas SQL no dejan filas ni cambios', async () => {
+    const index = await pool.query(`SELECT 1 FROM pg_indexes WHERE schemaname='sis_god'
+      AND indexname='idx_antecedente_historia_fecha'`)
+    assert.equal(index.rowCount, 1)
+    const snapshot = async () => (await pool.query(`SELECT
+      (SELECT jsonb_agg(to_jsonb(p) ORDER BY id_paciente) FROM sis_god."PACIENTE" p) pacientes,
+      (SELECT jsonb_agg(to_jsonb(h) ORDER BY id_historia) FROM sis_god."HISTORIA_CLINICA" h) historias,
+      (SELECT jsonb_agg(to_jsonb(c) ORDER BY id_contacto) FROM sis_god."CONTACTO" c) contactos,
+      (SELECT jsonb_agg(to_jsonb(a) ORDER BY id_antecedente) FROM sis_god."ANTECEDENTE" a) antecedentes`)).rows[0]
+    const before = await snapshot()
+    const client = await pool.connect()
+    try {
+      await client.query(await readFile(new URL('../../../../database/tests/asignadas/pacientes.sql', import.meta.url), 'utf8'))
+    } finally { await client.query('ROLLBACK'); client.release() }
+    assert.deepEqual(await snapshot(), before)
   })
 
 })
