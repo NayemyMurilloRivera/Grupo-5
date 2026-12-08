@@ -21,6 +21,14 @@ npm run setup
 
 Completar PGPASSWORD en backend/.env. Mantener DATABASE_URL vacío si se usan los parámetros PGHOST, PGPORT, PGUSER y PGDATABASE de la plantilla. El certificado público ya está incluido en backend/certs/supabase-ca.crt.
 
+Configurar también AUTH_TOKEN_SECRET en backend/.env con una clave local de 64 caracteres hexadecimales. Se puede generar con:
+
+```cmd
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Copiar el resultado en AUTH_TOKEN_SECRET. Esta clave firma las sesiones de la API y es independiente de PGPASSWORD. Conservarla en el archivo local excluido de Git.
+
 setup crea los .env ausentes sin sobrescribir los existentes. Las credenciales se mantienen en archivos locales excluidos de Git.
 
 ```cmd
