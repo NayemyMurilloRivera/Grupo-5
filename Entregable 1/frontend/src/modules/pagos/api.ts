@@ -8,4 +8,4 @@ export const getReceipt = (input: EndpointInput) => callEndpoint('GET', '/pagos/
 export const getReceivablesReport = (input: EndpointInput) => callEndpoint('GET', '/reportes/cuentas-por-cobrar', input)
 export const getMyAccount = (input: EndpointInput) => callEndpoint('GET', '/mi/estado-cuenta', input)
 import { downloadFile } from '../../services/api'
-export const downloadReport = (token: string) => downloadFile('/reportes/cuentas-por-cobrar?formato=csv', 'cuentas-por-cobrar.csv', token)
+export const downloadReport=(token:string,filters:Record<string,string>={})=>{const q=new URLSearchParams({formato:'csv'});for(const[k,v]of Object.entries(filters))if(v)q.set(k,v);return downloadFile('/reportes/cuentas-por-cobrar?'+q,'cuentas-por-cobrar.csv',token)}

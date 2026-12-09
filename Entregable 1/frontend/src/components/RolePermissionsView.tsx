@@ -1,0 +1,16 @@
+import { useEffect, useState } from 'react'
+import { listRoles, listPermissions, replaceRolePermissions } from '../modules/seguridad/api'
+import { responseRows } from '../services/adapters'
+import type { Session } from '../types/session'
+interface Permission {id_permiso:string;recurso:string;accion:string;alcance:string}
+interface RoleRow {id_rol:string;nombre:string;descripcion:string|null;permisos:Permission[]}
+export function RolePermissionsView({session,notify}:{session:Session;notify:(s:string)=>void}){
+ const [roles,setRoles]=useState<RoleRow[]>([]),[permissions,setPermissions]=useState<Permission[]>([]),[selected,setSelected]=useState<RoleRow|null>(null),[ids,setIds]=useState<string[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false)
+ async function load(){setBusy(true);setError('');try{const[r,p]=await Promise.all([listRoles({token:session.token}),listPermissions({token:session.token})]);setRoles(responseRows(r) as unknown as RoleRow[]);setPermissions(responseRows(p) as unknown as Permission[])}catch(e){setError(e instanceof Error?e.message:'No fue posible consultar los permisos.')}finally{setBusy(false)}}
+ useEffect(()=>{void load()},[session])
+ async function save(e:React.FormEvent){e.preventDefault();if(!selected)return;setBusy(true);try{await replaceRolePermissions({token:session.token,params:{id:selected.id_rol},body:{ids_permiso:ids}});setSelected(null);notify('Permisos actualizados');await load()}catch(e){setError(e instanceof Error?e.message:'No fue posible guardar los permisos.')}finally{setBusy(false)}}
+ return <section className="d-module"><div className="d-page-title"><div><p className="d-eyebrow">ADMINISTRACIÓN</p><h1>Roles y permisos</h1><p>Permisos asociados a cada rol del consultorio.</p></div><button className="d-button secondary" disabled={busy} onClick={()=>void load()}>Actualizar</button></div>
+  {error&&<p className="d-alert error" role="alert">{error}</p>}<div className="d-table-card"><div className="d-table-scroll"><table><thead><tr><th>Rol</th><th>Descripción</th><th>Permisos</th><th>Acciones</th></tr></thead><tbody>{roles.map(r=><tr key={r.id_rol}><td>{r.nombre}</td><td>{r.descripcion??'—'}</td><td>{r.permisos.length}</td><td><button className="d-button secondary" onClick={()=>{setError('');setSelected(r);setIds(r.permisos.map(p=>p.id_permiso))}}>Editar permisos de {r.nombre}</button></td></tr>)}</tbody></table></div></div>
+  {selected&&<div className="d-overlay"><section className="d-modal" role="dialog" aria-modal="true" aria-label={'Permisos de '+selected.nombre}><header><h2>Permisos de {selected.nombre}</h2><button className="d-icon-button" aria-label="Cerrar permisos" onClick={()=>setSelected(null)}>×</button></header><form onSubmit={save}><div className="d-permission-list">{permissions.map(p=><label key={p.id_permiso}><input type="checkbox" checked={ids.includes(p.id_permiso)} onChange={e=>setIds(old=>e.target.checked?[...old,p.id_permiso]:old.filter(id=>id!==p.id_permiso))}/><span>{p.recurso} · {p.accion}<small>{p.alcance}</small></span></label>)}</div>{error&&<p className="d-alert error" role="alert">{error}</p>}<footer><button type="button" className="d-button secondary" onClick={()=>setSelected(null)}>Cancelar</button><button className="d-button" disabled={busy}>Guardar permisos</button></footer></form></section></div>}
+ </section>
+}

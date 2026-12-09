@@ -5,6 +5,7 @@ export function toPayload(values: Record<string, unknown>) {
   for (const field of ['id_empleado', 'id_paciente'] as const) {
     if (typeof payload[field] === 'string' && payload[field].trim() === '') delete payload[field]
   }
+  if(Boolean(payload.id_empleado)===Boolean(payload.id_paciente))throw new Error('Seleccione un empleado o un paciente como titular de la cuenta.');
   return payload
 }
 
