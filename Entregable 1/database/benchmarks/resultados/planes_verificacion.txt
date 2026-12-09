@@ -1,0 +1,80 @@
+DO
+PREPARE
+PREPARE
+DROP INDEX
+DROP INDEX
+ANALYZE
+ANALYZE
+===== ANTES: planes por historia y fecha =====
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1669.06..1669.07 rows=3 width=29) (actual time=13.356..13.357 rows=3 loops=1)
+   Sort Key: fecha_creacion DESC, id_plan DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared read=619 written=3
+   ->  Seq Scan on "PLAN_TRATAMIENTO"  (cost=0.00..1669.04 rows=3 width=29) (actual time=4.781..13.341 rows=3 loops=1)
+         Filter: ((fecha_creacion >= '2023-01-01'::date) AND (fecha_creacion <= '2026-12-31'::date) AND (id_historia = '10005'::bigint))
+         Rows Removed by Filter: 59999
+         Buffers: shared read=619 written=3
+ Planning:
+   Buffers: shared hit=37 read=8 written=3
+ Planning Time: 4.071 ms
+ Execution Time: 13.387 ms
+(12 rows)
+
+===== ANTES: presupuestos de un plan =====
+                                                   QUERY PLAN                                                    
+-----------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1251.04..1251.04 rows=1 width=22) (actual time=8.457..8.459 rows=1 loops=1)
+   Sort Key: id_presupuesto DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared read=501 written=1
+   ->  Seq Scan on "PRESUPUESTO"  (cost=0.00..1251.03 rows=1 width=22) (actual time=1.822..8.451 rows=1 loops=1)
+         Filter: (id_plan = '10002'::bigint)
+         Rows Removed by Filter: 60001
+         Buffers: shared read=501 written=1
+ Planning:
+   Buffers: shared hit=23 read=3
+ Planning Time: 1.704 ms
+ Execution Time: 8.475 ms
+(12 rows)
+
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+ANALYZE
+===== DESPUÉS: planes por historia y fecha =====
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Incremental Sort  (cost=5.62..16.12 rows=3 width=30) (actual time=0.117..0.117 rows=3 loops=1)
+   Sort Key: fecha_creacion DESC, id_plan DESC
+   Presorted Key: fecha_creacion
+   Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+   Buffers: shared hit=1 read=6 written=1
+   ->  Index Scan Backward using idx_plan_historia_fecha on "PLAN_TRATAMIENTO"  (cost=0.41..15.99 rows=3 width=30) (actual time=0.087..0.109 rows=3 loops=1)
+         Index Cond: ((id_historia = '10005'::bigint) AND (fecha_creacion >= '2023-01-01'::date) AND (fecha_creacion <= '2026-12-31'::date))
+         Buffers: shared hit=1 read=6 written=1
+ Planning:
+   Buffers: shared hit=25 read=1
+ Planning Time: 0.349 ms
+ Execution Time: 0.136 ms
+(12 rows)
+
+===== DESPUÉS: presupuestos de un plan =====
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=8.32..8.32 rows=1 width=22) (actual time=0.057..0.058 rows=1 loops=1)
+   Sort Key: id_presupuesto DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared read=3
+   ->  Index Scan using idx_presupuesto_plan on "PRESUPUESTO"  (cost=0.29..8.31 rows=1 width=22) (actual time=0.053..0.053 rows=1 loops=1)
+         Index Cond: (id_plan = '10002'::bigint)
+         Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=20 read=4
+ Planning Time: 1.209 ms
+ Execution Time: 0.068 ms
+(11 rows)
+
+DEALLOCATE
+DEALLOCATE

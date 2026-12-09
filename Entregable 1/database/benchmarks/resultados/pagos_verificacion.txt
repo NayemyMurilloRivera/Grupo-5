@@ -1,0 +1,42 @@
+BEGIN
+DO
+PREPARE
+DROP INDEX
+ANALYZE
+ANTES: suma de abonos de una obligación
+                                               QUERY PLAN                                                
+---------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=1429.03..1429.04 rows=1 width=32) (actual time=6.756..6.756 rows=1 loops=1)
+   Buffers: shared read=679
+   ->  Seq Scan on "PAGO"  (cost=0.00..1429.03 rows=2 width=6) (actual time=0.025..6.742 rows=2 loops=1)
+         Filter: (id_obligacion = '1'::bigint)
+         Rows Removed by Filter: 60000
+         Buffers: shared read=679
+ Planning:
+   Buffers: shared hit=15 read=9
+ Planning Time: 0.483 ms
+ Execution Time: 6.776 ms
+(10 rows)
+
+CREATE INDEX
+ANALYZE
+DESPUES: misma consulta, obligación y datos
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=12.01..12.02 rows=1 width=32) (actual time=0.047..0.048 rows=1 loops=1)
+   Buffers: shared read=3
+   ->  Bitmap Heap Scan on "PAGO"  (cost=4.31..12.00 rows=2 width=6) (actual time=0.042..0.043 rows=2 loops=1)
+         Recheck Cond: (id_obligacion = '1'::bigint)
+         Heap Blocks: exact=1
+         Buffers: shared read=3
+         ->  Bitmap Index Scan on idx_pago_obligacion  (cost=0.00..4.30 rows=2 width=0) (actual time=0.024..0.024 rows=2 loops=1)
+               Index Cond: (id_obligacion = '1'::bigint)
+               Buffers: shared read=2
+ Planning:
+   Buffers: shared hit=10 read=1
+ Planning Time: 0.249 ms
+ Execution Time: 0.065 ms
+(13 rows)
+
+DEALLOCATE
+COMMIT
